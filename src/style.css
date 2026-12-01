@@ -864,6 +864,9 @@ dialog::backdrop {
   color: #cdd3c7;
   letter-spacing: -0.025em;
 }
+.prose {
+  white-space: pre-line;
+}
 .choices {
   margin-top: 20px;
   display: grid;

@@ -83,6 +83,19 @@ test("every street route and set of shelter turns reaches one first-day report",
             report.actions.map((entry) => entry.period),
             ["오전", "오후", "야간"],
           );
+          if (night === "tune-radio") {
+            assert.match(
+              report.summary,
+              /이동 시각은 아직 정해지지 않았습니다/,
+            );
+            assert.match(report.summary, /주민.*가방을 내려놓는다/);
+          } else {
+            assert.match(report.summary, /이번엔 제가 끝까지 듣고 적을게요/);
+            assert.equal(
+              report.summary.includes("배급표"),
+              morning === "ration-plan",
+            );
+          }
           quotesByRoute.set(route, report.quote);
           assert.deepEqual(getScene(run).choices, []);
         }

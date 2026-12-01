@@ -27,7 +27,14 @@ let world: Awaited<ReturnType<typeof createWorld>> | undefined;
 let initializing = false,
   worldError = false,
   sceneOpen = false;
-let panel: "help" | "history" | "scene" | "reset" | "inventory" | null = null;
+let panel:
+  | "help"
+  | "history"
+  | "scene"
+  | "night-result"
+  | "reset"
+  | "inventory"
+  | null = null;
 let prompt = "";
 const sound = new GameAudio();
 const dialog = $<HTMLDialogElement>("drawer");
@@ -304,6 +311,12 @@ function openPanel(which: NonNullable<typeof panel>, itemIndex = 0) {
     const conversation = getConversation(state);
     if (conversation.length)
       html += `<details class="conversation"><summary>주변 사람과 대화</summary>${conversation.map((line, i) => `<button data-talk="${i}" aria-expanded="false">${line.question}</button><blockquote id="talk-${i}" hidden>${line.answer}<cite>${line.speaker}</cite></blockquote>`).join("")}</details>`;
+  } else if (which === "night-result") {
+    const title =
+      state.decisions.night === "tune-radio" ? "두 번째 방송" : "연우의 차례";
+    html =
+      titleRow("첫날 · 야간", title) +
+      `<p class="prose">${getReport(state).summary}</p><button class="primary bottom-action" data-ui="history">${icon("book", 16)} 첫날 기록 보기</button>`;
   } else if (which === "history") {
     html = titleRow("DAY 01", reportOpen() ? "첫날 생존 기록" : "생존 기록");
     if (reportOpen()) {
@@ -422,7 +435,7 @@ function commitChoice(id: string) {
   $("announce").textContent =
     state.history.at(-1)!.body + " " + getScene(state).objective;
   render();
-  if (reportOpen()) world?.setPaused(true);
+  if (reportOpen()) openPanel("night-result");
 }
 document.addEventListener("click", async (e) => {
   const button = (e.target as HTMLElement).closest<HTMLElement>(
